@@ -44,7 +44,12 @@ public class QRView:NSObject,FlutterPlatformView {
     }
     
     deinit {
+        NSLog("[FPT-988] QRView.deinit start")
+        let t0 = CFAbsoluteTimeGetCurrent()
         scanner?.stopScanning()
+        let t1 = CFAbsoluteTimeGetCurrent()
+        NSLog("[FPT-988] QRView.deinit afterStopScanning dtMs=%.0f", (t1 - t0) * 1000)
+        NSLog("[FPT-988] QRView.deinit end totalMs=%.0f", (CFAbsoluteTimeGetCurrent() - t0) * 1000)
     }
     
     public func view() -> UIView {
@@ -212,11 +217,20 @@ public class QRView:NSObject,FlutterPlatformView {
     }
     
     func stopCamera(_ result: @escaping FlutterResult) {
+        NSLog("[FPT-988] QRView.stopCamera start")
+        let t0 = CFAbsoluteTimeGetCurrent()
         if let sc: MTBBarcodeScanner = self.scanner {
             if sc.isScanning() {
+                NSLog("[FPT-988] QRView.stopCamera willCallStopScanning")
                 sc.stopScanning()
+                NSLog("[FPT-988] QRView.stopCamera didCallStopScanning dtMs=%.0f", (CFAbsoluteTimeGetCurrent() - t0) * 1000)
+            } else {
+                NSLog("[FPT-988] QRView.stopCamera notScanning skip")
             }
+        } else {
+            NSLog("[FPT-988] QRView.stopCamera noScanner skip")
         }
+        NSLog("[FPT-988] QRView.stopCamera end totalMs=%.0f", (CFAbsoluteTimeGetCurrent() - t0) * 1000)
     }
     
     func getCameraInfo(_ result: @escaping FlutterResult) {
